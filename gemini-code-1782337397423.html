@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>თბილისი ციფრებში 2025 — სრული ინტერაქციული პორტალი</title>
+    <!-- Chart.js მონაცემთა ვიზუალიზაციისთვის -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome 6 ვრცელი ხატულებისთვის -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1d70b8;
+            --dark-blue: #0b3c5d;
+            --light-blue: #eff7ff;
+            --accent-green: #97bd3e;
+            --text-dark: #333333;
+            --bg-light: #f4f7f6;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* ჰედერი */
+        header {
+            background: linear-gradient(135deg, var(--dark-blue), var(--primary-blue));
+            color: var(--white);
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header .emblem {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: var(--accent-green);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ნავიგაცია */
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            overflow-x: auto;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            padding: 18px 22px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav button:hover, nav button.active {
+            color: var(--primary-blue);
+            border-bottom: 3px solid var(--primary-blue);
+            background-color: var(--light-blue);
+        }
+
+        /* მთავარი კონტეინერი */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* სექციების მართვა */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--dark-blue);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* გრიდები და ბარათები */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            border-top: 4px solid var(--primary-blue);
+        }
+
+        .card.accent {
+            border-top: 4px solid var(--accent-green);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--dark-blue);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 10px 0;
+        }
+
+        .stat-list {
+            list-style: none;
+        }
+
+        .stat-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-list li:last-child {
+            border-bottom: none;
+        }
+
+        .stat-list strong {
+            color: var(--dark-blue);
+        }
+
+        /* თაიმლაინის სტილი */
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: var(--primary-blue);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::after { left: 31px; }
+        }
+
+        .timeline-container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            right: -8px;
+            background-color: var(--white);
+            border: 4px solid var(--accent-green);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-container {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            .timeline-container::after {
+                left: 21px;
+            }
+        }
+
+        .left { left: 0; }
+        .right { left: 50%; }
+        @media (max-width: 768px) { .right { left: 0; } }
+
+        .left::after { right: -8px; }
+        .right::after { left: -8px; }
+
+        .timeline-content {
+            padding: 15px 20px;
+            background-color: var(--white);
+            position: relative;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .timeline-content h4 {
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        /* ცხრილები */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: var(--light-blue);
+        }
+
+        /* ჩარტები */
+        .chart-wrapper {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        /* პარტნიორი ქალაქების ქსელი */
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .city-tag {
+            background: var(--white);
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-green);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .city-tag .type {
+            font-size: 0.75rem;
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .city-tag span.year {
+            font-weight: bold;
+            color: #666;
+        }
+
+        /* ფუტერი */
+        footer {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+            font-size: 0.95rem;
+            border-top: 4px solid var(--accent-green);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="emblem"><i class="fa-solid fa-feather-pointed"></i></div>
+        <h1>თბილისი ციფრებში 2025</h1>
+        <p>თბილისის მუნიციპალიტეტის მერიის ეკონომიკური განვითარების საქალაქო სამსახურის ყოველწლიური ოფიციალური სტატისტიკური მიმოხილვა</p>
+    </header>
+
+    <!-- დინამიკური ინტერაქციული ნავიგაცია -->
+    <nav id="mainNav"></nav>
+
+    <div class="container">
+
+        <!-- სექცია 1: ანონსი & რეიტინგები -->
+        <section id="overview" class="tab-content active">
+            <h2><i class="fa-solid fa-globe"></i> საერთაშორისო რეიტინგები & ინდექსები (2025)</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-scale-balanced"></i> ეკონომიკური თავისუფლების ინდექსი</h3>
+                    <div class="stat-number">20-ე</div>
+                    <p>ადგილი ევროპის მასშტაბით</p>
+                    <p><small>მსოფლიო რეიტინგში: 35-ე ადგილი (Heritage Foundation)</small></p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-city"></i> მომავლის ევროპული ქალაქები</h3>
+                    <ul class="stat-list" style="margin-top: 10px;">
+                        <li><strong>ეფექტურობის რეიტინგი:</strong> <span>მე-5 ადგილი</span></li>
+                        <li><strong>FDI სტრატეგიის რეიტინგი:</strong> <span>მე-10 ადგილი</span></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-briefcase"></i> მსოფლიო ბანკი: B-READY ინდექსი</h3>
+                    <div class="stat-number">მე-3 ადგილი</div>
+                    <p>გლობალურად შეფასებულ 50 მოწინავე ქვეყანას შორის</p>
+                </div>
+            </div>
+            <div class="card accent">
+                <h3><i class="fa-solid fa-quote-left"></i> წინასიტყვაობა</h3>
+                <p>წლიური გამოცემა „თბილისი ციფრებში“ ქვეყნდება თბილისის მერიის ეკონომიკური განვითარების საქალაქო სამსახურის მიერ. პუბლიკაცია ასახავს დედაქალაქის განვითარების ძირითად ტენდენციებს, მოიცავს სრულ დემოგრაფიულ სურათს, მობილობას, ტურიზმსა და ეკონომიკურ პროფილს.</p>
+            </div>
+        </section>
+
+        <!-- სექცია 2: ისტორიული ქრონიკა -->
+        <section id="history" class="tab-content">
+            <h2><i class="fa-solid fa-hourglass-half"></i> თბილისის ისტორიული ქრონოლოგია</h2>
+            <p style="margin-bottom: 20px; color: #666;">კავკასიის უძველესი ცენტრი 16 საუკუნოვანი მდიდარი ისტორიით:</p>
+            <div class="timeline">
+                <div class="timeline-container left">
+                    <div class="timeline-content">
+                        <h4>IV საუკუნე</h4>
+                        <p>თბილისი ასრულებს უმნიშვნელოვანეს სატრანზიტო და საგზაო ფუნქციას საქართველოს ტერიტორიაზე.</p>
+                    </div>
+                </div>
+                <div class="timeline-container right">
+                    <div class="timeline-content">
+                        <h4>V საუკუნე</h4>
+                        <p>მეფე ვახტანგ გორგასალი აფუძნებს თბილისს.</p>
+                    </div>
+                </div>
+                <div class="timeline-container left">
+                    <div class="timeline-content">
+                        <h4>VI საუკუნე</h4>
+                        <p>თბილისი ოფიციალურად ხდება ქვეყნის დედაქალაქი და პოლიტიკური ცენტრი.</p>
+                    </div>
+                </div>
+                <div class="timeline-container right">
+                    <div class="timeline-content">
+                        <h4>1122 წელი</h4>
+                        <p>დიდგორის ბრძოლის შემდეგ, მეფე დავით აღმაშენებელი ათავისუფლებს ქალაქს — იწყება შუა საუკუნეების ოქროს ხანა.</p>
+                    </div>
+                </div>
+                <div class="timeline-container left">
+                    <div class="timeline-content">
+                        <h4>XII საუკუნე</h4>
+                        <p>ქალაქი ყალიბდება მთელი კავკასიის უმსხვილეს კულტურულ და ეკონომიკურ ცენტრად.</p>
+                    </div>
+                </div>
+                <div class="timeline-container right">
+                    <div class="timeline-content">
+                        <h4>1818 — 1872 წლები</h4>
+                        <p><strong>1818:</strong> იხსნება პირველი სასტუმრო ფრანგი მეწარმის მიერ. <br> <strong>1870:</strong> ძმებმა სიმენსებმა დაასრულეს ინდო-ევროპული ტელეგრაფის კავკასიური ხაზი. <br> <strong>1872:</strong> გაიხსნა თბილისი-ფოთის რკინიგზის ხაზი.</p>
+                    </div>
+                </div>
+                <div class="timeline-container left">
+                    <div class="timeline-content">
+                        <h4>1918 — 1966 წლები</h4>
+                        <p><strong>1918:</strong> პირველი ლექცია თბილისის სახელმწიფო უნივერსიტეტში. <br> <strong>1966:</strong> თბილისის მეტროპოლიტენი პირველ მგზავრებს მასპინძლობს.</p>
+                    </div>
+                </div>
+                <div class="timeline-container right">
+                    <div class="timeline-content">
+                        <h4>2005 — 2017 წლები</h4>
+                        <p><strong>2005:</strong> ქალაქის მერის პირველი პირდაპირი არჩევნები. <br> <strong>2014:</strong> ასოცირების შეთანხმების რატიფიცირება ევროკავშირთან. <br> <strong>2017:</strong> ბაქო-თბილისი-ყარსის (BTK) მაგისტრალის გახსნა.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 3: გეოგრაფია & კლიმატი -->
+        <section id="geo" class="tab-content">
+            <h2><i class="fa-solid fa-cloud-sun"></i> ურბანული არეალი, მიწათსარგებლობა და კლიმატი</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-layer-group"></i> მიწის სტრუქტურა</h3>
+                    <ul class="stat-list">
+                        <li><span>ქალაქის სრული ფართობი:</span> <strong>504 კმ²</strong></li>
+                        <li><span>პერიმეტრი:</span> <strong>171.7 კმ</strong></li>
+                        <li><span>განაშენიანებული არეალი:</span> <strong>165 კმ²</strong></li>
+                        <li><span>მწვანე სივრცეები:</span> <strong>145.5 კმ²</strong></li>
+                        <li><span>ურბანული სიმჭიდროვე:</span> <strong>2,496 კაცი/კმ²</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-road"></i> გზები და მდინარეები</h3>
+                    <ul class="stat-list">
+                        <li><span>gზების საერთო სიგრძე:</span> <strong>4,915 კმ</strong></li>
+                        <li><span>გზების საერთო ფართობი:</span> <strong>18,508,491 მ²</strong></li>
+                        <li><span>მდინარეების ჯამური სიგრძე:</span> <strong>86,930 მ</strong></li>
+                        <li><span>მდინარეების ჯამური ფართობი:</span> <strong>4,442,831.4 მ²</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-arrow-up-z"></i> სიმაღლეები და წერტილები</h3>
+                    <ul class="stat-list">
+                        <li><span>უმაღლესი ლოკაცია:</span> <strong>1,495 მ</strong></li>
+                        <li><span>უმდაბლესი ლოკაცია:</span> <strong>370 მ</strong></li>
+                        <li><span>რუსთაველის მეტროს სიღრმე:</span> <strong>60 მ</strong></li>
+                        <li><span>თბილისის ტელეანძა:</span> <strong>274.5 მ</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-wrapper">
+                    <h3><i class="fa-solid fa-chart-bar"></i> თბილისის რაიონების ფართობები (კმ²)</h3>
+                    <div class="chart-container">
+                        <canvas id="geoDistrictsChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-table-list"></i> კლიმატური მონაცემები თვეების მიხედვით</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>თვე</th>
+                                    <th>ტემპ. (°C)</th>
+                                    <th>ნალექი (მმ)</th>
+                                    <th>მზის სინათლე (სთ)</th>
+                                    <th>ტენიანობა (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>იანვარი</td><td>0.9</td><td>16</td><td>96</td><td>73</td></tr>
+                                <tr><td>თებერვალი</td><td>2.5</td><td>22</td><td>100</td><td>69</td></tr>
+                                <tr><td>მარტი</td><td>7.2</td><td>31</td><td>150</td><td>66</td></tr>
+                                <tr><td>აპრილი</td><td>13.4</td><td>52</td><td>180</td><td>62</td></tr>
+                                <tr><td>მაისი</td><td>18.0</td><td>86</td><td>250</td><td>64</td></tr>
+                                <tr><td>ივნისი</td><td>21.9</td><td>72</td><td>269</td><td>60</td></tr>
+                                <tr><td>ივლისი</td><td>25.2</td><td>48</td><td>271</td><td>56</td></tr>
+                                <tr><td>აგვისტო</td><td>24.1</td><td>37</td><td>267</td><td>57</td></tr>
+                                <tr><td>სექტემბერი</td><td>20.0</td><td>42</td><td>203</td><td>64</td></tr>
+                                <tr><td>ოქტომბერი</td><td>15.0</td><td>42</td><td>161</td><td>73</td></tr>
+                                <tr><td>ნოემბერი</td><td>8.0</td><td>35</td><td>94</td><td>77</td></tr>
+                                <tr><td>დეკემბერი</td><td>3.1</td><td>22</td><td>42</td><td>76</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 4: ადმინისტრაცია & დემოგრაფია -->
+        <section id="demo" class="tab-content">
+            <h2><i class="fa-solid fa-users-line"></i> პოლიტიკა, მართვა და მოსახლეობა</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-goverment"></i> თვითმმართველობა</h3>
+                    <p>თბილისი არის თვითმმართველი ქალაქი. წარმომადგენლობითი შტოა <strong>თბილისის საკრებულო</strong> (50 წევრი: 25 მაჟორიტარი, 25 პროპორციული), ხოლო აღმასრულებელი — <strong>თბილისის მერია</strong>.</p>
+                    <p style="margin-top:10px;"><small>თბილისის მერი მესამე ვადით: <strong>ბატონი კახა კალაძე</strong> (არჩევნები გაიმართა 2025 წლის ოქტომბერში).</small></p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-id-card-clip"></i> მერიის პერსონალი (2024)</h3>
+                    <ul class="stat-list">
+                        <li><span>სულ დასაქმებული:</span> <strong>5,993</strong></li>
+                        <li><span>ქალი:</span> <strong>2,988</strong></li>
+                        <li><span>კაცი:</span> <strong>3,005</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-baby"></i> დემოგრაფიული დინამიკა (2024)</h3>
+                    <ul class="stat-list">
+                        <li><span>შობადობა:</span> <strong>14,415</strong></li>
+                        <li><span>გარდაცვალება:</span> <strong>12,492</strong></li>
+                        <li><span>ბუნებრივი მატება:</span> <strong>+1,923</strong></li>
+                        <li><span>ტყუპების წილი:</span> <strong>1,113 (0.8%)</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-wrapper">
+                    <h3><i class="fa-solid fa-chart-pie"></i> მოსახლეობის განაწილება რაიონების მიხედვით (%)</h3>
+                    <div class="chart-container">
+                        <canvas id="demoDistrictsChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-venus-mars"></i> სასიცოცხლო სტატისტიკა</h3>
+                    <ul class="stat-list">
+                        <li><span>მოსახლეობის ჯამური რაოდენობა (2025):</span> <strong>1,282.6 ათასი</strong></li>
+                        <li><span>სიცოცხლის საშუალო ხანგრძლივობა:</span> <strong>71 წელი (კაცი: 66, ქალი: 75)</strong></li>
+                        <li><span>დედის საშუალო ასაკი პირველ შვილზე:</span> <strong>28.9 წელი</strong></li>
+                        <li><span>ქორწინების საშუალო ასაკი:</span> <strong>კაცი: 32.6, ქალი: 30.5</strong></li>
+                        <li><span>მოსახლეობის საშუალო ასაკი:</span> <strong>36.3 წელი</strong></li>
+                        <li><span>ეთნიკური შემადგენლობა:</span> <strong>99% ქართველი, 1% სხვა (აზერბაიჯანელი, სომეხი, რუსი, ოსი, იეზიდი, უკრაინელი, ქისტი, ბერძენი, ასირიელი და სხვა)</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 5: დასაქმება & ცხოვრების დონე -->
+        <section id="living" class="tab-content">
+            <h2><i class="fa-solid fa-house-user"></i> ეკონომიკური აქტივობა & ცხოვრების დონე (2024)</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-people-gear"></i> სამუშაო ძალა</h3>
+                    <ul class="stat-list">
+                        <li><span>სამუშაო ძალა (აქტიური):</span> <strong>545.3 ათასი</strong></li>
+                        <li><span>დასაქმებული:</span> <strong>464.3 ათასი</strong></li>
+                        <li><span>უმუშევარი:</span> <strong>81.1 ათასი</strong></li>
+                        <li><span>სამუშაო ძალის მიღმა:</span> <strong>400.9 ათასი</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-percent"></i> ეკონომიკური კოეფიციენტები</h3>
+                    <ul class="stat-list">
+                        <li><span>აქტიურობის დონე:</span> <strong>57.6%</strong></li>
+                        <li><span>დასაქმების დონე:</span> <strong>45.13%</strong></li>
+                        <li><span>უმუშევრობის დონე:</span> <strong>14.9%</strong></li>
+                        <li><span>ახალგაზრდული სამუშაო ძალა (15-24 წ):</span> <strong>51.0 ათასი</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-laptop"></i> ტექნოლოგიური უზრუნველყოფა</h3>
+                    <ul class="stat-list">
+                        <li><span>ინტერნეტის ხელმისაწვდომობა:</span> <strong>95.8%</strong></li>
+                        <li><span>მობილური კავშირის გამოყენება:</span> <strong>95.6%</strong></li>
+                        <li><span>კომპიუტერით უზრუნველყოფა:</span> <strong>69.4%</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fa-solid fa-basket-shopping"></i> შინამეურნეობების საშუალო თვიური ხარჯების სტრუქტურა ერთ სულზე (2024)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ხარჯვის კატეგორია</th>
+                                <th>წილი პროცენტულად (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>საკვები პროდუქტები, სასმელები, თამბაქო</td><td>28%</td></tr>
+                            <tr><td>ტანსაცმელი და ფეხსაცმელი</td><td>19%</td></tr>
+                            <tr><td>საყოფაცხოვრებო საქონელი</td><td>15%</td></tr>
+                            <tr><td>ჯანდაცვა</td><td>10%</td></tr>
+                            <tr><td>კომუნალური ხარჯები (ბინა, წყალი, ელ. ენერგია, გაზი)</td><td>8%</td></tr>
+                            <tr><td>ტრანსპორტი</td><td>7%</td></tr>
+                            <tr><td>განათლება</td><td>3%</td></tr>
+                            <tr><td>სხვა სამომხმარებლო ხარჯები</td><td>4%</td></tr>
+                            <tr><td>ტრანსფერები</td><td>3%</td></tr>
+                            <tr><td>დაზოგვა და სესხის დაბრუნება</td><td>2%</td></tr>
+                            <tr><td>ქონების შეძენა</td><td>1%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 6: ეკონომიკური პროფილი -->
+        <section id="economy_profile" class="tab-content">
+            <h2><i class="fa-solid fa-chart-pie"></i> თბილისის სრული ეკონომიკური პროფილი</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-money-bill-wave"></i> მთლიანი შიდა პროდუქტი (2023)</h3>
+                    <p>თბილისის მშპ შეადგენს <strong>16,219 მლნ აშშ დოლარს</strong> (საქართველოს სრული მშპ-ს — 30,780 მლნ აშშ დოლარის მნიშვნელოვან წილს).</p>
+                    <p style="margin-top:10px;"><strong>დამატებული ღირებულება:</strong> 10,535 მლნ აშშ დოლარი (ქვეყნის 70%).</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-building-columns"></i> ბიზნესის ტიპები მფლობელობის მიხედვით</h3>
+                    <ul class="stat-list">
+                        <li><span>ადგილობრივი კერძო საწარმოები:</span> <strong>86,771</strong></li>
+                        <li><span>უცხოური კერძო საკუთრება:</span> <strong>23,275</strong></li>
+                        <li><span>სახელმწიფო საწარმოები:</span> <strong>563</strong></li>
+                        <li><span>ჯამური რეგისტრირებული ბიზნესი:</span> <strong>112,667</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-hand-holding-dollar"></i> FDI (პირდაპირი უცხოური ინვესტიციები)</h3>
+                    <div class="stat-number">1,073.8 მლნ USD</div>
+                    <p><strong>ტოპ ინვესტორი:</strong> გაერთიანებული სამეფო (426,962 ათასი USD), მალტა (169,621 ათასი USD), აშშ (97,950 ათასი USD).</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-wrapper">
+                    <h3><i class="fa-solid fa-chart-bar"></i> დამატებული ღირებულება სექტორების მიხედვით (2024)</h3>
+                    <div class="chart-container">
+                        <canvas id="economyGdpChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-gears"></i> საწარმოთა მონაცემები საკუთრების ფორმის მიხედვით (2024)</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>მაჩვენებელი</th>
+                                    <th>ადგილობრივი კერძო</th>
+                                    <th>უცხოური საწარმო</th>
+                                    <th>სახელმწიფო</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>ბრუნვა (მლნ აშშ დოლარი)</td><td>127,113</td><td>48,152</td><td>4,208</td></tr>
+                                <tr><td>ინვესტიციები (მლნ აშშ დოლარი)</td><td>3,012</td><td>920</td><td>478</td></tr>
+                                <tr><td>დამატებული ღირებულება (მლნ USD)</td><td>22,486</td><td>8,470</td><td>1,393</td></tr>
+                                <tr><td>საშუალო თვიური ხელფასი (USD)</td><td>2,067</td><td>3,394</td><td>1,944</td></tr>
+                                <tr><td>დასაქმებულთა რაოდენობა (კაცი)</td><td>394,441</td><td>100,130</td><td>44,951</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 7: ტურიზმი & განათლება -->
+        <section id="tourism_edu" class="tab-content">
+            <h2><i class="fa-solid fa-hotel"></i> ტურიზმი, კულტურა და განათლების სექტორი</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-plane-arrival"></i> ტურისტული ნაკადები (2024)</h3>
+                    <p><strong>ჯამური ვიზიტორები თბილისში:</strong> 2,622.7 ათასი <br> <strong>აქედან უცხოელები:</strong> 1,128.9 ათასი</p>
+                    <p style="margin-top:10px;">ქალაქში ფუნქციონირებს <strong>599 სასტუმრო</strong> (2,484.2 ათასი სტუმარი, 10,514 დასაქმებული).</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-utensils"></i> გასტრონომიული ინფრასტრუქტურა</h3>
+                    <ul class="stat-list">
+                        <li><span>რესტორნები:</span> <strong>2,082</strong></li>
+                        <li><span>კაფეები და ბარები:</span> <strong>182</strong></li>
+                        <li><span>ჯამური სექტორული დასაქმება:</span> <strong>33,280 კაცი</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-graduation-cap"></i> უმაღლესი და სკოლამდელი განათლება</h3>
+                    <p>თბილისში არის <strong>40 უნივერსიტეტი</strong> 135,010 სტუდენტით (აქედან 29,189 უცხოელი სტუდენტია, მატება +3,808 წინა წელთან შედარებით).</p>
+                    <p style="margin-top:5px;">ფუნქციონირებს <strong>190 საჯარო ბაღი</strong> (52,696 ბავშვი) და <strong>285 სკოლა</strong> (229,150 მოსწავლე).</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="chart-wrapper">
+                    <h3><i class="fa-solid fa-chart-line"></i> ტოპ 10 ვიზიტორი ქვეყანა თბილისში (რაოდენობა)</h3>
+                    <div class="chart-container">
+                        <canvas id="tourismCountriesChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-masks-theater"></i> კულტურა, დასვენება & სპორტი</h3>
+                    <ul class="stat-list">
+                        <li><span>თეატრები:</span> <strong>29 (წლიური ვიზიტორი: 421,000, სპექტაკლი: 3,136)</strong></li>
+                        <li><span>მუზეუმები:</span> <strong>59 (ვიზიტორი: 473,000, გამოფენა: 191)</strong></li>
+                        <li><span>კინოთეატრები:</span> <strong>5 (35 ეკრანი, 4,544 ადგილი)</strong></li>
+                        <li><span>თბილისის ზოოპარკი:</span> <strong>201,386 წლიური სტუმარი</strong></li>
+                        <li><span>მუნიციპალური პარკები და სკვერები:</span> <strong>1,364 ლოკაცია</strong></li>
+                        <li><span>სპორტული მოედნები / ღია ტრენაჟორები:</span> <strong>837 მოედანი / 568 სპორტული კუთხე</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- სექცია 8: ტრანსპორტი & პარტნიორები -->
+        <section id="traffic_partners" class="tab-content">
+            <h2><i class="fa-solid fa-route"></i> ტრანსპორტი, მობილობა და საერთაშორისო თანამშრომლობა</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3><i class="fa-solid fa-train-subway"></i> მუნიციპალური მობილობა (2024)</h3>
+                    <p><strong>მეტრო:</strong> 150,432,097 მგზავრი (2 ხაზი, 57.18 კმ). <br> <strong>ავტობუსები:</strong> 169,354,511 მგზავრი (112 ხაზი, 2714.7 კმ). <br> <strong>საბაგიროები:</strong> 2,352,624 მგზავri (3 ხაზი).</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-gas-pump"></i> ავტოპარკის სტრუქტურა</h3>
+                    <p>სულ რეგისტრირებულია <strong>788,913 ავტომობილი</strong>, მათ შორის:</p>
+                    <ul class="stat-list" style="margin-top: 5px;">
+                        <li><span>ბენზინი:</span> <strong>311,236</strong></li>
+                        <li><span>ჰიბრიდი:</span> <strong>91,967</strong></li>
+                        <li><span>დიზელი:</span> <strong>67,901</strong></li>
+                        <li><span>ელექტრომობილი:</span> <strong>6,811</strong></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-plane"></i> თბილისის საერთაშორისო აეროპორტი</h3>
+                    <ul class="stat-list">
+                        <li><span>მოქმედი ავიაკომპანიები:</span> <strong>54</strong></li>
+                        <li><span>სამგზავრო რეისები:</span> <strong>20,213</strong></li>
+                        <li><span>ჩამოფრენილი მგზავრები:</span> <strong>2,368,197</strong></li>
+                        <li><span>გაფრენილი მგზავრები:</span> <strong>2,382,633</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3><i class="fa-solid fa-handshake"></i> დაძმობილებული და პარტნიორი ქალაქების სრული სია</h3>
+            <div class="cities-grid" style="margin-top: 15px;">
+                <div class="city-tag">ზაარბრიუკენი <span class="type">დაძმობილებული</span> <span class="year">1975</span></div>
+                <div class="city-tag">ლიუბლიანა <span class="type">დაძმობილებული</span> <span class="year">1977</span></div>
+                <div class="city-tag">ნანტი <span class="type">დაძმობილებული</span> <span class="year">1979</span></div>
+                <div class="city-tag">ინსბრუკი <span class="type">დაძმობილებული</span> <span class="year">1982</span></div>
+                <div class="city-tag">პალერმო <span class="type">დაძმობილებული</span> <span class="year">1987</span></div>
+                <div class="city-tag">ატლანტა <span class="type">დაძმობილებული</span> <span class="year">1987</span></div>
+                <div class="city-tag">ბრისტოლი <span class="type">დაძმობილებული</span> <span class="year">1988</span></div>
+                <div class="city-tag">ბილბაო <span class="type">დაძმობილებული</span> <span class="year">1989</span></div>
+                <div class="city-tag">მინსკი <span class="type">პარტნიორი</span> <span class="year">1994</span></div>
+                <div class="city-tag">ერევანი <span class="type">დაძმობილებული</span> <span class="year">1996</span></div>
+                <div class="city-tag">ოდესა <span class="type">პარტნიორი</span> <span class="year">1996</span></div>
+                <div class="city-tag">ანკარა <span class="type">პარტნიორი</span> <span class="year">1996</span></div>
+                <div class="city-tag">ბაქო <span class="type">პარტნიორი</span> <span class="year">1997</span></div>
+                <div class="city-tag">ათენი <span class="type">პარტნიორი</span> <span class="year">1997</span></div>
+                <div class="city-tag">პარიზი <span class="type">პარტნიორი</span> <span class="year">1997</span></div>
+                <div class="city-tag">იერუსალიმი <span class="type">პარტნიორი</span> <span class="year">1998</span></div>
+                <div class="city-tag">კიევი <span class="type">დაძმობილებული</span> <span class="year">1999</span></div>
+                <div class="city-tag">ასტანა <span class="type">დაძმობილებული</span> <span class="year">2005</span></div>
+                <div class="city-tag">სტამბოლი <span class="type">პარტნიორი/დაძმ.</span> <span class="year">2006</span></div>
+                <div class="city-tag">რიგა <span class="type">პარტნიორი</span> <span class="year">2007</span></div>
+                <div class="city-tag">ვილნიუსი <span class="type">დაძმობილებული</span> <span class="year">2009</span></div>
+                <div class="city-tag">კრაკოვი <span class="type">პარტნიორი</span> <span class="year">2009</span></div>
+                <div class="city-tag">ვარშავა <span class="type">პარტნიორი</span> <span class="year">2010</span></div>
+                <div class="city-tag">კიშინიოვი <span class="type">დაძმობილებული</span> <span class="year">2011</span></div>
+                <div class="city-tag">ბუდაპეშტი <span class="type">პარტნიორი</span> <span class="year">2011</span></div>
+                <div class="city-tag">კაირო <span class="type">დაძმობილებული</span> <span class="year">2012</span></div>
+                <div class="city-tag">დოჰა <span class="type">დაძმობილებული</span> <span class="year">2012</span></div>
+                <div class="city-tag">ხარკივი <span class="type">პარტნიორი</span> <span class="year">2012</span></div>
+                <div class="city-tag">ლვოვი <span class="type">პარტნიორი</span> <span class="year">2013</span></div>
+                <div class="city-tag">ლინკოლნი <span class="type">პარტნიორი</span> <span class="year">2013</span></div>
+                <div class="city-tag">გუანჯო <span class="type">პარტნიორი</span> <span class="year">2014</span></div>
+                <div class="city-tag">ლუბლინი <span class="type">პარტნიორი</span> <span class="year">2014</span></div>
+                <div class="city-tag">დუბლინი <span class="type">პარტნიორი</span> <span class="year">2014</span></div>
+                <div class="city-tag">თეირანი <span class="type">დაძმობილებული</span> <span class="year">2015</span></div>
+                <div class="city-tag">სოფია <span class="type">Twin 2016</span> <span class="year">2016</span></div>
+                <div class="city-tag">ლიმა <span class="type">დაძმობილებული</span> <span class="year">2018</span></div>
+                <div class="city-tag">ბუქარესტი <span class="type">დაძმობილებული</span> <span class="year">2022</span></div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 თბილისის მუნიციპალური მონაცემთა ინტერაქციული ვებ პორტალი.</p>
+        <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 10px;">მონაცემთა ოფიციალური წყაროები: www.geostat.ge, www.tbilisi.gov.ge, www.nbg.gov.ge</p>
+    </footer>
+
+    <script>
+        // ინტერაქციული ნავიგაციის მენიუს მასივი
+        const tabs = [
+            { id: 'overview', label: 'რეიტინგები', icon: 'fa-globe' },
+            { id: 'history', label: 'ქრონოლოგია', icon: 'fa-hourglass-half' },
+            { id: 'geo', label: 'გეოგრაფია & კლიმატი', icon: 'fa-cloud-sun' },
+            { id: 'demo', label: 'მართვა & დემოგრაფია', icon: 'fa-users-line' },
+            { id: 'living', label: 'ცხოვრების დონე', icon: 'fa-house-user' },
+            { id: 'economy_profile', label: 'ეკონომიკა', icon: 'fa-chart-pie' },
+            { id: 'tourism_edu', label: 'ტურიზმი & განათლება', icon: 'fa-hotel' },
+            { id: 'traffic_partners', label: 'ტრანსპორტი', icon: 'fa-route' }
+        ];
+
+        const nav = document.getElementById('mainNav');
+        tabs.forEach((tab, index) => {
+            const btn = document.createElement('button');
+            btn.innerHTML = `<i class="fa-solid ${tab.icon}"></i> ${tab.label}`;
+            if(index === 0) btn.classList.add('active');
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+                document.getElementById(tab.id).classList.add('active');
+                btn.classList.add('active');
+            });
+            nav.appendChild(btn);
+        });
+
+        // --- Chart.js გრაფიკების ინიციალიზაცია ---
+
+        // 1. რაიონების ფართობები (გეოგრაფია)
+        new Chart(document.getElementById('geoDistrictsChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['სამგორი', 'საბურთალო', 'მთაწმინდა', 'ვაკე', 'გლდანი', 'ნაძალადევი', 'კრწანისი', 'ისანი', 'ჩუღურეთი', 'დიდუბე'],
+                datasets: [{
+                    label: 'ფართობი (კმ²)',
+                    data: [128.4, 75.5, 73.0, 61.7, 50.3, 42.0, 31.7, 16.7, 14.3, 8.4],
+                    backgroundColor: '#1d70b8',
+                    borderWidth: 0,
+                    borderRadius: 4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 2. მოსახლეობის დემოგრაფიული განაწილება რაიონების მიხედვით
+        new Chart(document.getElementById('demoDistrictsChart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: ['სამგორი', 'გლდანი', 'ნაძალადევი', 'საბურთალო', 'ისანი', 'ვაკე', 'დიდუბე', 'ჩუღურეთი', 'მთაწმინდა', 'კრწანისი'],
+                datasets: [{
+                    data: [16, 16, 14, 13, 11, 10, 6, 6, 4, 4],
+                    backgroundColor: ['#0b3c5d', '#1d70b8', '#97bd3e', '#f5a623', '#e2844a', '#cf3927', '#6f42c1', '#20c997', '#fd7e14', '#adb5bd']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 3. დამატებული ღირებულება ეკონომიკური სექტორების მიხედვით
+        new Chart(document.getElementById('economyGdpChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['საბითუმო/საცალო ვაჭრობა', 'ICT სექტორი', 'მშენებლობა', 'ტრანსპორტი/დასაწყობება', 'დამამუშავებელი მრეწველობა', 'ჯანდაცვა', 'სხვა სექტორები'],
+                datasets: [{
+                    data: [29, 14, 13, 8, 8, 5, 23],
+                    backgroundColor: ['#0b3c5d', '#1d70b8', '#97bd3e', '#f5a623', '#cf3927', '#20c997', '#dee2e6']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 4. ტოპ ტურისტი ქვეყნები
+        new Chart(document.getElementById('tourismCountriesChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['რუსეთი', 'ისრაელი', 'არაბთა საამიროები', 'უკრაინა', 'ინდოეთი', 'აზერბაიჯანი', 'სომხეთი', 'ჩინეთი', 'გერმანია', 'აშშ'],
+                datasets: [{
+                    label: 'ვიზიტორთა რაოდენობა',
+                    data: [187404, 151322, 142875, 55567, 52813, 41976, 41324, 34662, 32456, 30081],
+                    borderColor: '#97bd3e',
+                    backgroundColor: 'rgba(151, 189, 62, 0.1)',
+                    fill: true,
+                    tension: 0.2,
+                    borderWidth: 3
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    </script>
+</body>
+</html>
